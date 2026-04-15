@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Surprise 💘</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Comic Sans MS', cursive;
+            background:
+                radial-gradient(circle at top, rgba(255, 0, 120, .25), transparent 60%),
+                linear-gradient(rgba(0, 0, 0, .7), rgba(0, 0, 0, .7)),
+                url("img/e1.png") center/cover no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* CARD */
+        .card {
+            background: rgba(255, 255, 255, .12);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 22px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(255, 77, 109, .6);
+            animation: neonGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonGlow {
+            from {
+                box-shadow: 0 0 15px rgba(255, 77, 109, .5);
+            }
+
+            to {
+                box-shadow: 0 0 40px rgba(255, 77, 109, .9);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h1 {
+            color: #ff7aa2;
+        }
+
+        .glow-name {
+            font-size: 26px;
+            margin-bottom: 10px;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #ff4d6d;
+            }
+
+            to {
+                text-shadow: 0 0 25px #ff85a1, 0 0 40px #ff4d6d;
+            }
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        #yesBtn {
+            background: linear-gradient(45deg, #ff4d6d, #ff85a1);
+            color: white;
+        }
+
+        #noBtn {
+            background: #444;
+            color: #eee;
+            position: absolute;
+        }
+
+        /* FINAL POP */
+        #final {
+            animation: popIn .8s ease forwards;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(.6);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* GALLERY */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+            perspective: 1000px;
+        }
+
+        .flip-card {
+            width: 100%;
+            aspect-ratio: 1/1;
+            perspective: 1000px;
+            cursor: pointer;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 1s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.reveal .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front,
+        .flip-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .flip-front {
+            background: linear-gradient(45deg, #ff4d6d, #ff85a1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        .flip-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* LOVE STORY */
+        .love-story {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, .1);
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* VIEWER */
+        #viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: .4s;
+            z-index: 999;
+        }
+
+        #viewer img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 20px;
+        }
+
+        #viewer.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* HEARTS */
+        .floating-heart {
+            position: fixed;
+            font-size: 22px;
+            opacity: 0;
+            animation: rise 3.5s ease-in forwards;
+            pointer-events: none;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(.8);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-110vh) scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        /* SECRET MODE */
+        #secretMode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: .5s;
+            z-index: 2000;
+        }
+
+        #secretMode.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .secret-box {
+            background: rgba(255, 255, 255, .1);
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 350px;
+            animation: popSecret .6s ease;
+        }
+
+        @keyframes popSecret {
+            0% {
+                transform: scale(.6);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .secret-img {
+            width: 100%;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 0 15px rgba(255, 77, 109, .6);
+            animation: fadeInImg 1s ease;
+        }
+
+        @keyframes fadeInImg {
+            from {
+                opacity: 0;
+                transform: scale(.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+
+        /* SECRET SLIDER – ADVANCED MOTION VERSION */
+        .secret-slider {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            border-radius: 15px;
+            margin: 15px 0;
+            position: relative;
+            box-shadow: 0 0 20px rgba(255, 77, 109, .6);
+        }
+
+        .secret-slider .slides {
+            display: flex;
+            height: 100%;
+            animation: slideShow 24s ease-in-out infinite;
+        }
+
+        .secret-slider .slides img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            flex: 0 0 100%;
+            animation: zoomFade 4s ease-in-out infinite;
+        }
+
+        /* Smooth dynamic sliding */
+        @keyframes slideShow {
+            0% {
+                transform: translateX(0);
+            }
+
+            15% {
+                transform: translateX(-100%);
+            }
+
+            30% {
+                transform: translateX(-200%);
+            }
+
+            45% {
+                transform: translateX(-300%);
+            }
+
+            60% {
+                transform: translateX(-400%);
+            }
+
+            75% {
+                transform: translateX(-500%);
+            }
+
+            90% {
+                transform: translateX(-500%);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        /* Zoom + slight fade animation */
+        @keyframes zoomFade {
+            0% {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+        }
+
+
+
+        .closeSecret {
+            margin-top: 15px;
+            padding: 8px 18px;
+            border: none;
+            border-radius: 20px;
+            background: #ff4d6d;
+            color: white;
+            cursor: pointer;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card" id="card">
+        <h1>Eme Bangaram 👑</h1>
+        <p>Do you love me more than chocolate? 🍫</p>
+        <button id="yesBtn">YES ❤️</button>
+        <button id="noBtn">No 😏</button>
+    </div>
+
+    <div class="card hidden" id="final">
+
+        <div class="glow-name">💞 Kartik ❤️ Kalyani 💞</div>
+        <h1>You Said YES 😎❤️</h1>
+
+        <div class="gallery">
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💌</div>
+                    <div class="flip-back"><img src="img/old1.jpeg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💌</div>
+                    <div class="flip-back"><img src="img/38.jpg"></div>
+                </div>
+            </div>
+
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/mvl19.jpg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/bhrm2.jpg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/by5.jpg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/ad1.jpeg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/c1.jpg"></div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-inner">
+                    <div class="flip-front">💖</div>
+                    <div class="flip-back"><img src="img/new1.jpeg"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="love-story">
+            From the first smile to forever ❤️
+        </div>
+    </div>
+
+    <div id="viewer"><img src=""></div>
+
+    <!-- SECRET MODE -->
+    <div id="secretMode">
+        <div class="secret-box">
+            <h2>💌 Secret Love Images</h2>
+
+            <!-- SLIDESHOW -->
+            <div class="secret-slider">
+                <div class="slides">
+                    <img src="img/green1.jpg">
+                    <img src="img/green2.jpg">
+                    <img src="img/green3.jpg">
+                    <img src="img/green4.jpg">
+                    <img src="img/green5.jpg">
+                    <img src="img/green6.jpg">
+                </div>
+
+                <!-- 🎵 Secret Slider Music -->
+                <audio id="secretMusic" loop>
+                    <source src="romantic.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+
+            <p style="font-size:18px; line-height:1.6;">
+                <span style="font-size:22px; font-weight:bold; color:#ff4d6d;">
+                    💖 I Love You Pisa 💖
+                </span>
+                <br><br>
+                No matter what happens,<br>
+                You are my forever person 💞
+            </p>
+
+            <button class="closeSecret">Close ❤️</button>
+        </div>
+    </div>
+
+
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const card = document.getElementById("card");
+        const final = document.getElementById("final");
+        const music = document.getElementById("bgMusic");
+        const secretMusic = document.getElementById("secretMusic");
+
+        function moveNoBtn() {
+            const rect = card.getBoundingClientRect();
+            noBtn.style.left = Math.random() * (rect.width - 100) + "px";
+            noBtn.style.top = Math.random() * (rect.height - 50) + "px";
+        }
+
+        noBtn.addEventListener("mouseover", moveNoBtn);
+        noBtn.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            moveNoBtn();
+        });
+
+        yesBtn.addEventListener("click", () => {
+            card.classList.add("hidden");
+            final.classList.remove("hidden");
+            music.play();
+            startCelebration();
+            revealCards();
+        });
+
+        function revealCards() {
+            document.querySelectorAll(".flip-card").forEach((c, i) => {
+                setTimeout(() => { c.classList.add("reveal"); }, i * 500);
+            });
+        }
+
+        const viewer = document.getElementById("viewer");
+        const viewerImg = viewer.querySelector("img");
+
+        document.querySelectorAll(".flip-back img").forEach(img => {
+            img.addEventListener("click", () => {
+                viewerImg.src = img.src;
+                viewer.classList.add("show");
+            });
+        });
+
+        viewer.addEventListener("click", () =>
+            viewer.classList.remove("show")
+        );
+
+        function startCelebration() {
+            for (let i = 0; i < 25; i++) createHeart();
+            setInterval(createHeart, 300);
+        }
+
+        function createHeart() {
+            const emojis = ["💖", "💘", "💕", "❤️", "😍", "🥰"];
+            const h = document.createElement("div");
+            h.className = "floating-heart";
+            h.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.bottom = "-50px";
+            h.style.animationDuration = (Math.random() * 3 + 3) + "s";
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 6000);
+        }
+
+        /* SECRET 5 TAP MODE */
+        let tapCount = 0;
+        let tapTimer;
+
+        document.addEventListener("click", () => {
+            tapCount++;
+
+            if (tapCount === 1) {
+                tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+            }
+
+            if (tapCount === 5) {
+                clearTimeout(tapTimer);
+                tapCount = 0;
+
+                document.getElementById("secretMode").classList.add("show");
+
+                // 🔊 Stop main music
+                music.pause();
+
+                // 🔊 Play secret music
+                secretMusic.currentTime = 0;
+                secretMusic.play();
+            }
+        });
+
+        /* CLOSE SECRET MODE */
+        document.querySelector(".closeSecret").addEventListener("click", () => {
+
+            document.getElementById("secretMode").classList.remove("show");
+
+            // 🔊 Stop secret music
+            secretMusic.pause();
+            secretMusic.currentTime = 0;
+
+            // 🔊 Resume main music
+            music.play();
+        });
+    </script>
+
+
+</body>
+
+</html>
